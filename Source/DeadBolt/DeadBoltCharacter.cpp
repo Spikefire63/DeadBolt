@@ -148,14 +148,15 @@ void ADeadBoltCharacter::Die()   // server only
 	ClientStartSpectating(Target);
 }
 
-void ADeadBoltCharacter::MulticastOnDeath_Implementation()   // runs on everyone
+void ADeadBoltCharacter::MulticastOnDeath_Implementation()
 {
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetMesh()->SetVisibility(false);
 	Mesh1P->SetVisibility(false);
 }
 
-void ADeadBoltCharacter::ClientStartSpectating_Implementation(AActor* Target)   // runs only on the dead player's client
+// runs only on the dead player's client
+void ADeadBoltCharacter::ClientStartSpectating_Implementation(AActor* Target)   
 {
 	APlayerController* PC = Cast<APlayerController>(Controller);
 	if (!PC) return;

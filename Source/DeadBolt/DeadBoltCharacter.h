@@ -45,9 +45,6 @@ class ADeadBoltCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputAction* LookAction;
 
-	UPROPERTY(ReplicatedUsing = OnRep_Health)
-	float Health = 100.0f;
-
 	UFUNCTION()
 	void OnRep_Health();
 
@@ -69,6 +66,9 @@ public:
 
 	UPROPERTY(Replicated, BlueprintReadOnly, Category = "status")
 	int32 Kills = 0;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadOnly, Category = "status")
+	float Health = 100.0f;
 
 protected:
 	/** Called for movement input */
