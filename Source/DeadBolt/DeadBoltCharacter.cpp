@@ -13,6 +13,7 @@
 #include "Engine/DamageEvents.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "DeadBoltGameMode.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -142,6 +143,14 @@ void ADeadBoltCharacter::Die()
 		{
 			Target = Other;
 			break;
+		}
+	}
+
+	if (!Target)
+	{
+		if (ADeadBoltGameMode* GM = GetWorld()->GetAuthGameMode<ADeadBoltGameMode>())
+		{
+			GM->EndGame();
 		}
 	}
 

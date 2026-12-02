@@ -13,6 +13,9 @@ class ADeadBoltGameMode : public AGameModeBase
 
 public:
 	ADeadBoltGameMode();
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void EndGame();
 };
 
 
