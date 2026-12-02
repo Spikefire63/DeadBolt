@@ -39,6 +39,7 @@ void UDeadBoltWeaponComponent::Fire()
 		return;
 	}
 
+	//Server allows player to fire
 	ServerFire();
 
 	// Try and play the sound if specified
@@ -59,18 +60,15 @@ void UDeadBoltWeaponComponent::Fire()
 	}
 }
 
+// actual check through server to fire
 void UDeadBoltWeaponComponent::ServerFire_Implementation()
 {
 
-	if (Character == nullptr || Character->IsDead() || Character->GetController() == nullptr)
+	if (Character == nullptr || Character->IsDead() || Character->GetController() == nullptr || CurrentAmmo <= 0)
 	{
 		return;
 	}
 
-	if (Character == nullptr || Character->GetController() == nullptr || CurrentAmmo <= 0)
-	{
-		return;
-	}
 	CurrentAmmo--;
 
 	if (ProjectileClass != nullptr)
@@ -80,12 +78,15 @@ void UDeadBoltWeaponComponent::ServerFire_Implementation()
 		{
 			APlayerController* PlayerController = Cast<APlayerController>(Character->GetController());
 			const FRotator SpawnRotation = PlayerController->PlayerCameraManager->GetCameraRotation();
+
 			// MuzzleOffset is in camera space, so transform it to world space before offsetting from the character location to find the final muzzle position
 			const FVector SpawnLocation = GetOwner()->GetActorLocation() + SpawnRotation.RotateVector(MuzzleOffset);
 
 			//Set Spawn Collision Handling Override
 			FActorSpawnParameters ActorSpawnParams;
 			ActorSpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+
+			//Credit kill to correct player
 			ActorSpawnParams.Owner = Character;
 			ActorSpawnParams.Instigator = Character;
 
@@ -95,10 +96,7 @@ void UDeadBoltWeaponComponent::ServerFire_Implementation()
 	}
 }
 
-void UDeadBoltWeaponComponent::Reload()
-{
-	ServerReload();
-}
+
 
 bool UDeadBoltWeaponComponent::ServerFire_Validate()
 {
@@ -122,14 +120,14 @@ void UDeadBoltWeaponComponent::FinishReload()
 	bIsReloading = false;
 }
 
+void UDeadBoltWeaponComponent::Reload()
+{
+	ServerReload();
+}
+
 bool UDeadBoltWeaponComponent::AttachWeapon(ADeadBoltCharacter* TargetCharacter)
 {
 	Character = TargetCharacter;
-
-	if (GetOwner() != nullptr && GetOwner()->HasAuthority())
-	{
-		GetOwner()->SetOwner(Character);
-	}
 
 	// Check that the character is valid, and has no weapon component yet
 	if (Character == nullptr || Character->GetInstanceComponents().FindItemByClass<UDeadBoltWeaponComponent>())

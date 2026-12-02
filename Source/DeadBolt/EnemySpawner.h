@@ -35,6 +35,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Waves")
 	int32 MaxWaves = 3;
 
+	UPROPERTY(Replicated, BlueprintReadOnly)
+	int32 WavesCompleted = 0;
+
 	UPROPERTY(EditAnywhere, Category = "Waves")
 	int32 EnemiesInFirstWave = 5;
 

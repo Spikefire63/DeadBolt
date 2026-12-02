@@ -43,7 +43,7 @@ void ADeadBoltProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor
 	{
 		if (HasAuthority())
 		{
-			Enemy->Hit(25.f, Cast<ADeadBoltCharacter>(GetInstigator()));
+			Enemy->Hit(33.4f, Cast<ADeadBoltCharacter>(GetInstigator()));
 		}
 		Destroy();
 		return;

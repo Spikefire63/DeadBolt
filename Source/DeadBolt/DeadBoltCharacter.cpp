@@ -162,10 +162,14 @@ void ADeadBoltCharacter::Die()
 //Make the player dissapear after death
 void ADeadBoltCharacter::MulticastOnDeath_Implementation()
 {
+
+	bIsDead = true;
+
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetMesh()->SetVisibility(false);
 	Mesh1P->SetVisibility(false);
 	UpdateWeaponForDeath();
+
 }
 
 // runs only on the dead player's client

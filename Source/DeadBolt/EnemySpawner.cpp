@@ -24,6 +24,7 @@ void AEnemySpawner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 
 	DOREPLIFETIME(AEnemySpawner, CurrentWave);
 	DOREPLIFETIME(AEnemySpawner, EnemiesAlive);
+	DOREPLIFETIME(AEnemySpawner, WavesCompleted);
 }
 
 // Called when the players spawn in the room
