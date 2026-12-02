@@ -24,6 +24,10 @@ UDeadBoltWeaponComponent::UDeadBoltWeaponComponent()
 
 void UDeadBoltWeaponComponent::Fire()
 {
+	if (Character == nullptr || Character->IsDead() || Character->GetController() == nullptr)
+	{
+		return;
+	}
 
 	if (Character == nullptr || Character->GetController() == nullptr)
 	{
@@ -58,8 +62,10 @@ void UDeadBoltWeaponComponent::Fire()
 void UDeadBoltWeaponComponent::ServerFire_Implementation()
 {
 
-	UE_LOG(LogTemp, Warning, TEXT("ServerFire ran. Character=%d Ammo=%d ProjectileClass=%d"),
-		Character != nullptr, CurrentAmmo, ProjectileClass != nullptr);
+	if (Character == nullptr || Character->IsDead() || Character->GetController() == nullptr)
+	{
+		return;
+	}
 
 	if (Character == nullptr || Character->GetController() == nullptr || CurrentAmmo <= 0)
 	{
@@ -101,7 +107,19 @@ bool UDeadBoltWeaponComponent::ServerFire_Validate()
 
 void UDeadBoltWeaponComponent::ServerReload_Implementation()
 {
+	if (Character == nullptr || Character->IsDead() || bIsReloading || CurrentAmmo >= MaxAmmo)
+	{
+		return;
+	}
+
+	bIsReloading = true;
+	GetWorld()->GetTimerManager().SetTimer(ReloadTimer, this, &UDeadBoltWeaponComponent::FinishReload, ReloadTime, false);
+}
+
+void UDeadBoltWeaponComponent::FinishReload()
+{
 	CurrentAmmo = MaxAmmo;
+	bIsReloading = false;
 }
 
 bool UDeadBoltWeaponComponent::AttachWeapon(ADeadBoltCharacter* TargetCharacter)
@@ -147,6 +165,7 @@ void UDeadBoltWeaponComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProper
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UDeadBoltWeaponComponent, CurrentAmmo);
+	DOREPLIFETIME(UDeadBoltWeaponComponent, bIsReloading);
 }
 
 void UDeadBoltWeaponComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

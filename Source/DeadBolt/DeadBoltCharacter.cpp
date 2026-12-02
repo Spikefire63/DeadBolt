@@ -14,6 +14,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "DeadBoltGameMode.h"
+#include "DeadBoltWeaponComponent.h"
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -146,6 +147,7 @@ void ADeadBoltCharacter::Die()
 		}
 	}
 
+	// if both players are dead end the game
 	if (!Target)
 	{
 		if (ADeadBoltGameMode* GM = GetWorld()->GetAuthGameMode<ADeadBoltGameMode>())
@@ -157,11 +159,13 @@ void ADeadBoltCharacter::Die()
 	ClientStartSpectating(Target);
 }
 
+//Make the player dissapear after death
 void ADeadBoltCharacter::MulticastOnDeath_Implementation()
 {
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetMesh()->SetVisibility(false);
 	Mesh1P->SetVisibility(false);
+	UpdateWeaponForDeath();
 }
 
 // runs only on the dead player's client
@@ -175,6 +179,15 @@ void ADeadBoltCharacter::ClientStartSpectating_Implementation(AActor* Target)
 	if (Target)
 	{
 		PC->SetViewTargetWithBlend(Target, 0.5f);
+	}
+}
+
+//Make the weapon dissapear after death
+void ADeadBoltCharacter::UpdateWeaponForDeath()
+{
+	if (UDeadBoltWeaponComponent* Weapon = FindComponentByClass<UDeadBoltWeaponComponent>())
+	{
+		Weapon->SetHiddenInGame(true);
 	}
 }
 

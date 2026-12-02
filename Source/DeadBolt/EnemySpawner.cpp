@@ -17,6 +17,7 @@ AEnemySpawner::AEnemySpawner()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
+// Syncing varibales for all clients
 void AEnemySpawner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -25,48 +26,56 @@ void AEnemySpawner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AEnemySpawner, EnemiesAlive);
 }
 
-// Called when the game starts or when spawned
+// Called when the players spawn in the room
 void AEnemySpawner::BeginPlay()
 {
 	Super::BeginPlay();
 
+	//Only the server runs wave logic
 	if (HasAuthority())
 	{
+		//Setting spawn-points
 		UGameplayStatics::GetAllActorsOfClass(GetWorld(), ATargetPoint::StaticClass(), SpawnPoints);
-		UE_LOG(LogTemp, Warning, TEXT("Spawn points found: %d"), SpawnPoints.Num());
 
 		GetWorldTimerManager().SetTimer(WaveTimer, this, &AEnemySpawner::StartNextWave, TimeBetweenWaves, false);
 	}
 }
 
+//This controlles the between time and increased count of enemies each wave.
 void AEnemySpawner::StartNextWave()
 {
 	CurrentWave++;
+
+	//increase amount of enemies each wave
 	EnemiesToSpawn = EnemiesInFirstWave + (CurrentWave - 1) * ExtraEnemiesPerWave;
 
-	UE_LOG(LogTemp, Warning, TEXT("Wave %d starting with %d enemies"), CurrentWave, EnemiesToSpawn);
-
+	//This controlls how quickly the enemies spawn in the next wave
 	GetWorldTimerManager().SetTimer(SpawnTimer, this, &AEnemySpawner::SpawnEnemy, SpawnInterval, true);
 }
 
+//Controlles the spawning of each enemy
 void AEnemySpawner::SpawnEnemy()
 {
+	//Only stop when there are no more enemies to spawn
 	if (EnemiesToSpawn <= 0 || !EnemyClass)
 	{
 		GetWorldTimerManager().ClearTimer(SpawnTimer);
 		return;
 	}
 
-	FActorSpawnParameters Params;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-
 	// Pick a random spawner (corner) to spawn at
 	AActor* Point = SpawnPoints[FMath::RandRange(0, SpawnPoints.Num() - 1)];
 
-	UE_LOG(LogTemp, Warning, TEXT("Spawning at %s (%s), points: %d"), *Point->GetActorLocation().ToString(), *Point->GetName(), SpawnPoints.Num());
+	// Spawn the enemy if blocked
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
 	AEnemyBaseController* Enemy = GetWorld()->SpawnActor<AEnemyBaseController>(EnemyClass, Point->GetActorLocation(), Point->GetActorRotation(), Params);
+
+	//Decrease amount left to spawn
 	EnemiesToSpawn--;
 
+	//Counting enemies that exist for HUD and looking for their death
 	if (Enemy)
 	{
 		EnemiesAlive++;
@@ -77,11 +86,14 @@ void AEnemySpawner::SpawnEnemy()
 void AEnemySpawner::OnEnemyDestroyed(AActor* DestroyedActor)
 {
 	EnemiesAlive--;
-	UE_LOG(LogTemp, Warning, TEXT("Enemies left alive: %d"), EnemiesAlive);
 
 	// Wave is over only when everything is spawned AND everything is dead
-	if (EnemiesAlive > 0 || EnemiesToSpawn > 0) return;
+	if (EnemiesAlive > 0 || EnemiesToSpawn > 0)
+	{
+		return;
+	}
 
+	//Checking if last wave is cleared
 	if (CurrentWave >= MaxWaves)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("All waves cleared!"));
@@ -89,5 +101,6 @@ void AEnemySpawner::OnEnemyDestroyed(AActor* DestroyedActor)
 		return;
 	}
 
+	//Start next wave is there is more
 	GetWorldTimerManager().SetTimer(WaveTimer, this, &AEnemySpawner::StartNextWave, TimeBetweenWaves, false);
 }

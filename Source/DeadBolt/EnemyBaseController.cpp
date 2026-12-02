@@ -6,6 +6,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "DeadBoltCharacter.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
 
 // Sets default values
 AEnemyBaseController::AEnemyBaseController()
@@ -15,39 +17,52 @@ AEnemyBaseController::AEnemyBaseController()
 
 }
 
-// Called when the game starts or when spawned
+// Called when the players spawn
 void AEnemyBaseController::BeginPlay()
 {
 	Super::BeginPlay();
 
 	if (HasAuthority())
 	{
+		// check to target the nearest player
 		GetWorldTimerManager().SetTimer(ChaseTimer, this, &AEnemyBaseController::ChasePlayer, 0.5f, true);
+		//swing every second
 		GetWorldTimerManager().SetTimer(AttackTimer, this, &AEnemyBaseController::TryAttack, 1.f, true);
 	}
 }
 
+//search for nearest player
 APawn* AEnemyBaseController::GetNearestPlayer() const
 {
+	const AGameStateBase* GameState = GetWorld()->GetGameState();
+	if (!GameState)
+	{
+		return nullptr;
+	}
+
 	APawn* Nearest = nullptr;
 	float BestDist = TNumericLimits<float>::Max();
 
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	for (APlayerState* PS : GameState->PlayerArray)
 	{
-		APawn* Pawn = It->Get() ? It->Get()->GetPawn() : nullptr;
-		if (Pawn != nullptr)
+		//Dont target dead players
+		const ADeadBoltCharacter* Character = Cast<ADeadBoltCharacter>(PS->GetPawn());
+		if (!Character || Character->IsDead())
 		{
-			const float Dist = FVector::DistSquared(GetActorLocation(), Pawn->GetActorLocation());
-			if (Dist < BestDist)
-			{
-				BestDist = Dist;
-				Nearest = Pawn;
-			}
+			continue;
+		}
+
+		const float DistSq = FVector::DistSquared(GetActorLocation(), Character->GetActorLocation());
+		if (DistSq < BestDist)
+		{
+			BestDist = DistSq;
+			Nearest = const_cast<ADeadBoltCharacter*>(Character);
 		}
 	}
 	return Nearest;
 }
 
+//Make the enemy chase the player
 void AEnemyBaseController::ChasePlayer()
 {
 	AAIController* AI = Cast<AAIController>(GetController());
@@ -78,6 +93,7 @@ void AEnemyBaseController::Hit(float Damage, ADeadBoltCharacter* Attacker)
 	}
 }
 
+// Controls the enemies range and attack speed
 void AEnemyBaseController::TryAttack()
 {
 	APawn* Player = GetNearestPlayer();

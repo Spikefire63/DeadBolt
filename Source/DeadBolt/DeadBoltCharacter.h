@@ -53,6 +53,8 @@ class ADeadBoltCharacter : public ACharacter
 
 	void Die();
 
+	void UpdateWeaponForDeath();
+
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastOnDeath();
 
@@ -80,6 +82,7 @@ protected:
 protected:
 	// APawn interface
 	virtual void NotifyControllerChanged() override;
+
 	virtual void SetupPlayerInputComponent(UInputComponent* InputComponent) override;
 	// End of APawn interface
 

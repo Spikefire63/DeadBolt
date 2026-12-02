@@ -52,6 +52,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Input, meta = (AllowPrivateAccess = "true"))
 	class UInputAction* ReloadAction;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon")
+	float ReloadTime = 2.0f;
+
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "Weapon")
+	bool bIsReloading = false;
+
+	FTimerHandle ReloadTimer;
+
+	void FinishReload();
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Ammo)
 	int32 MaxAmmo = 10;
 
