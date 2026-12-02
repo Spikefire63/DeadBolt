@@ -127,7 +127,7 @@ float ADeadBoltCharacter::TakeDamage(float DamageAmount, FDamageEvent const& Dam
 	return DamageAmount;
 }
 
-void ADeadBoltCharacter::Die()   // server only
+void ADeadBoltCharacter::Die()   
 {
 	bIsDead = true;
 	GetCharacterMovement()->DisableMovement();
