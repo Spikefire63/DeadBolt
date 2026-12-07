@@ -153,6 +153,7 @@ void ADeadBoltCharacter::Die()
 		if (ADeadBoltGameMode* GM = GetWorld()->GetAuthGameMode<ADeadBoltGameMode>())
 		{
 			GM->EndGame();
+			MulticastGameOver();
 		}
 	}
 
@@ -193,6 +194,11 @@ void ADeadBoltCharacter::UpdateWeaponForDeath()
 	{
 		Weapon->SetHiddenInGame(true);
 	}
+}
+
+void ADeadBoltCharacter::MulticastGameOver_Implementation()
+{
+	ShowLoseScreen();
 }
 
 void ADeadBoltCharacter::OnRep_Health()

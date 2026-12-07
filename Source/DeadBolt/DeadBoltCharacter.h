@@ -82,6 +82,12 @@ protected:
 	/** Called for looking input */
 	void Look(const FInputActionValue& Value);
 
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastGameOver();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "UI")
+	void ShowLoseScreen();
+
 protected:
 	// APawn interface
 	virtual void NotifyControllerChanged() override;
