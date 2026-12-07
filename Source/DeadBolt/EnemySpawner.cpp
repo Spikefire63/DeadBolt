@@ -24,7 +24,7 @@ void AEnemySpawner::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 
 	DOREPLIFETIME(AEnemySpawner, CurrentWave);
 	DOREPLIFETIME(AEnemySpawner, EnemiesAlive);
-	DOREPLIFETIME(AEnemySpawner, WavesCompleted);
+	DOREPLIFETIME(AEnemySpawner, WavesRemaining);
 }
 
 // Called when the players spawn in the room
@@ -93,6 +93,8 @@ void AEnemySpawner::OnEnemyDestroyed(AActor* DestroyedActor)
 	{
 		return;
 	}
+
+	WavesRemaining--;
 
 	//Checking if last wave is cleared
 	if (CurrentWave >= MaxWaves)

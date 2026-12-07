@@ -72,6 +72,9 @@ public:
 	UPROPERTY(ReplicatedUsing = OnRep_Health, BlueprintReadOnly, Category = "status")
 	float Health = 100.0f;
 
+	UPROPERTY(BlueprintReadWrite, Category = "Interact")
+	AActor* NearDoor = nullptr;
+
 protected:
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
