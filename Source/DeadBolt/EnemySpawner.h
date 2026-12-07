@@ -39,7 +39,7 @@ protected:
 	int32 WavesRemaining = 3;
 
 	UPROPERTY(EditAnywhere, Category = "Waves")
-	int32 EnemiesInFirstWave = 5;
+	int32 EnemiesInFirstWave = 3;
 
 	UPROPERTY(EditAnywhere, Category = "Waves")
 	int32 ExtraEnemiesPerWave = 3;
